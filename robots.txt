@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /send.php
+Disallow: /spasibo/
+
+Sitemap: https://quantum-core.kz/sitemap.xml
