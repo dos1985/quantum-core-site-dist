@@ -1,9 +1,24 @@
-# Apache: страница 404, https без www, сжатие и кэш. На другом сервере файл игнорируется.
+# Apache: страница 404, https без www, переадресации со старых адресов, сжатие и кэш. На другом сервере файл игнорируется.
 ErrorDocument 404 /404.html
 Options -Indexes
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
+
+  # /.well-known/ (проверка сертификата Let's Encrypt и т. п.) — без переадресаций
+  RewriteRule ^\.well-known/ - [L]
+
+  # Страницы прежнего сайта — сразу на канонический адрес, одним переходом
+  RewriteRule ^about\.html$ https://quantum-core.kz/o-kompanii/ [R=301,L,NC]
+  RewriteRule ^services\.html$ https://quantum-core.kz/quant-ims/ [R=301,L,NC]
+  RewriteRule ^(cases|case-forestry|case-industry|case-railway)\.html$ https://quantum-core.kz/proekty/ [R=301,L,NC]
+  RewriteRule ^contact\.html$ https://quantum-core.kz/kontakty/ [R=301,L,NC]
+
+  # /index.html и /раздел/index.html → адрес со слешем (только по запросу браузера,
+  # не при внутренней подстановке index.html — иначе петля)
+  RewriteCond %{THE_REQUEST} \s/+(.*/)?index\.html[\s?] [NC]
+  RewriteRule ^(.*/)?index\.html$ https://quantum-core.kz/$1 [R=301,L,NC]
+
   # Только https и адрес без www — один канонический адрес для поисковиков
   RewriteCond %{HTTPS} !=on [OR]
   RewriteCond %{HTTP_HOST} ^www\. [NC]
